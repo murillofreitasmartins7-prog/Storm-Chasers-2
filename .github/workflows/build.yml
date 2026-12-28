@@ -1,0 +1,27 @@
+name: Build Mod
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: temurin
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.5'
+      - name: Compilar
+        run: |
+          unzip -o AeroStorm.txt
+          cd AeroStorm
+          gradle build
+      - name: Publicar o jar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls AeroStorm/build/libs/*.jar
+          gh release create "v$GITHUB_RUN_NUMBER" AeroStorm/build/libs/*.jar --title "AeroStorm $GITHUB_RUN_NUMBER" --notes "Mod compilado"
